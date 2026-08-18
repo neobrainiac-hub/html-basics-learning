@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Basics: Build Your First Webpage</title>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-main: #1d1d1f;
+            --text-muted: #86868b;
+            --accent-blue: #0066cc;
+            --accent-hover: #0077ed;
+            --card-bg: #f5f5f7;
+            --code-bg: #1e1e1e;
+            --font-main: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-code: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+            --transition-speed: 0.5s;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Presentation Container */
+        #app {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image: 
+                linear-gradient(to right, rgba(0,0,0,0.02) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0,0,0,0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* Slides Container */
+        #slides-container {
+            flex-grow: 1;
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity var(--transition-speed) cubic-bezier(0.25, 0.1, 0.25, 1), 
+                        transform var(--transition-speed) cubic-bezier(0.25, 0.1, 0.25, 1);
+            transform: scale(0.98) translateY(10px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 4rem;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1) translateY(0);
+            z-index: 10;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 4.5rem;
+            font-weight: 700;
+            letter-spacing: -0.04em;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #1d1d1f 0%, #434345 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        h2 {
+            font-size: 3rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin-bottom: 1.5rem;
+        }
+
+        p {
+            font-size: 1.5rem;
+            line-height: 1.5;
+            color: var(--text-muted);
+            max-width: 800px;
+            margin: 0 auto 1.5rem;
+        }
+
+        .subtitle {
+            font-size: 2rem;
+            font-weight: 500;
+            color: var(--accent-blue);
+            margin-bottom: 1rem;
+        }
+
+        .small-text {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-top: 1rem;
+        }
+
+        .author-tag {
+            position: absolute;
+            bottom: 2rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        /* Layouts & Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.04);
+            border: 1px solid rgba(0,0,0,0.05);
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            width: 100%;
+            max-width: 1000px;
+            margin-top: 2rem;
+        }
+
+        .split-screen {
+            display: flex;
+            gap: 2rem;
+            width: 100%;
+            max-width: 1100px;
+            height: 50vh;
+            text-align: left;
+        }
+
+        .split-pane {
+            flex: 1;
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        }
+
+        /* Code Styles */
+        pre {
+            background: var(--code-bg);
+            color: #f8f8f2;
+            padding: 2rem;
+            border-radius: 16px;
+            font-family: var(--font-code);
+            font-size: 1.2rem;
+            text-align: left;
+            overflow-x: auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            line-height: 1.6;
+        }
+
+        code .tag { color: #ff7b72; }
+        code .attr { color: #79c0ff; }
+        code .string { color: #a5d6ff; }
+        code .content { color: #c9d1d9; }
+        code .comment { color: #8b949e; font-style: italic; }
+
+        /* Interactive Elements */
+        .interactive-tag {
+            display: inline-block;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.2s;
+        }
+        
+        .interactive-tag:hover {
+            transform: scale(1.05);
+        }
+
+        .interactive-tag .tooltip {
+            position: absolute;
+            top: -45px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent-blue);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: var(--font-main);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s;
+            white-space: nowrap;
+        }
+
+        .interactive-tag:hover .tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .btn {
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            margin-top: 2rem;
+            font-family: var(--font-main);
+        }
+
+        .btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 102, 204, 0.2);
+        }
+
+        textarea.code-input {
+            width: 100%;
+            flex-grow: 1;
+            background: var(--code-bg);
+            color: #f8f8f2;
+            border: none;
+            padding: 1.5rem;
+            border-radius: 12px;
+            font-family: var(--font-code);
+            font-size: 1.2rem;
+            resize: none;
+            outline: none;
+        }
+
+        .preview-pane {
+            background: white;
+            border: 1px solid #e5e5ea;
+        }
+
+        .checklist {
+            text-align: left;
+            font-size: 1.3rem;
+            margin-top: 2rem;
+        }
+
+        .checklist label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            cursor: pointer;
+        }
+
+        .checklist input[type="checkbox"] {
+            width: 24px;
+            height: 24px;
+            margin-right: 15px;
+            accent-color: var(--accent-blue);
+        }
+
+        /* Controls */
+        #controls {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-sizing: border-box;
+            background: linear-gradient(to top, rgba(255,255,255,0.95), rgba(255,255,255,0));
+            z-index: 100;
+        }
+
+        #progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: #e5e5ea;
+            z-index: 101;
+        }
+
+        #progress-bar {
+            height: 100%;
+            background: var(--accent-blue);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .nav-btn {
+            background: rgba(0,0,0,0.05);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 25px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background 0.2s;
+        }
+
+        .nav-btn:hover { background: rgba(0,0,0,0.1); }
+        .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        
+        .nav-btn svg { width: 20px; height: 20px; fill: var(--text-main); }
+
+        #counter {
+            font-weight: 500;
+            font-size: 1rem;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+        }
+
+        /* Specific Slide Tweaks */
+        .bg-tags {
+            position: absolute;
+            font-family: var(--font-code);
+            font-size: 8rem;
+            font-weight: bold;
+            color: rgba(0,0,0,0.02);
+            z-index: -1;
+            user-select: none;
+        }
+        .bg-tag-1 { top: 10%; left: 5%; transform: rotate(-10deg); }
+        .bg-tag-2 { bottom: 20%; right: 5%; transform: rotate(15deg); }
+        .bg-tag-3 { top: 40%; right: 10%; transform: rotate(-5deg); font-size: 5rem; }
+
+        .mock-browser {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 600px;
+            margin: 2rem auto;
+            border: 1px solid #e5e5ea;
+            text-align: left;
+        }
+        .mock-header {
+            background: #f5f5f7;
+            padding: 10px 15px;
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid #e5e5ea;
+        }
+        .mock-dot { width: 12px; height: 12px; border-radius: 50%; background: #ff5f56; }
+        .mock-dot:nth-child(2) { background: #ffbd2e; }
+        .mock-dot:nth-child(3) { background: #27c93f; }
+        .mock-body { padding: 2rem; }
+
+        .tree-diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .tree-node {
+            background: white;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid var(--accent-blue);
+            font-family: var(--font-code);
+            font-size: 1.5rem;
+            font-weight: bold;
+            position: relative;
+        }
+        .tree-children { display: flex; gap: 3rem; position: relative; }
+        .tree-children::before {
+            content: ''; position: absolute; top: -2rem; left: 50%; width: 2px; height: 2rem; background: var(--accent-blue);
+        }
+        .tree-children .tree-node::before {
+            content: ''; position: absolute; top: -2rem; left: 50%; width: 2px; height: 2rem; background: var(--accent-blue);
+        }
+        .tree-children::after {
+            content: ''; position: absolute; top: -2rem; left: 25%; right: 25%; height: 2px; background: var(--accent-blue);
+        }
+
+        .reveal-item { opacity: 0; transform: translateY(20px); transition: all 0.5s ease; }
+        .reveal-item.revealed { opacity: 1; transform: translateY(0); }
+
+        .typing-container { text-align: left; }
+    </style>
+</head>
+<body>
+
+<div id="progress-container"><div id="progress-bar"></div></div>
+
+<div id="app">
+    <div id="slides-container">
+
+        <!-- SLIDE 1 -->
+        <section class="slide active" id="slide-1">
+            <div class="bg-tags bg-tag-1">&lt;html&gt;</div>
+            <div class="bg-tags bg-tag-2">&lt;/body&gt;</div>
+            <div class="bg-tags bg-tag-3">&lt;h1&gt;</div>
+            
+            <h1>HTML BASICS</h1>
+            <div class="subtitle">Build Your First Webpage</div>
+            <p class="small-text">A beginner-friendly introduction to HTML</p>
+            <div class="author-tag">BY MARTHA UKANGE</div>
+        </section>
+
+        <!-- SLIDE 2 -->
+        <section class="slide" id="slide-2">
+            <h2>What Are We Building?</h2>
+            <div class="mock-browser">
+                <div class="mock-header">
+                    <div class="mock-dot"></div><div class="mock-dot"></div><div class="mock-dot"></div>
+                </div>
+                <div class="mock-body" style="font-family: sans-serif;">
+                    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='%23e5e5ea'/><circle cx='50' cy='40' r='20' fill='%23a1a1a6'/><path d='M20 100 Q50 60 80 100' fill='%23a1a1a6'/></svg>" alt="Profile" style="border-radius: 50%; width: 80px; height: 80px; margin-bottom: 1rem;">
+                    <h1 style="font-size: 24px; margin: 0 0 10px 0; color: #1d1d1f; background: none; -webkit-text-fill-color: #1d1d1f;">My Profile</h1>
+                    <p style="font-size: 16px; margin: 0 0 15px 0; color: #444;">Hi! My name is Martha.</p>
+                    <h2 style="font-size: 18px; margin: 0 0 10px 0;">Things I Like</h2>
+                    <ul style="font-size: 16px; color: #444; padding-left: 20px;">
+                        <li>Technology</li>
+                        <li>Design</li>
+                        <li>Music</li>
+                    </ul>
+                </div>
+            </div>
+            <p class="reveal-item" id="s2-reveal" style="font-weight: 600; color: var(--accent-blue);">You're going to build this.</p>
+            <p class="reveal-item small-text">HTML is what gives a webpage its structure.</p>
+            <button class="btn" onclick="revealElements('s2-reveal')">Reveal</button>
+        </section>
+
+        <!-- SLIDE 3 -->
+        <section class="slide" id="slide-3">
+            <h2>So... What Exactly Is HTML?</h2>
+            <p>HTML stands for <strong>HyperText Markup Language</strong>.</p>
+            <p>It is the language we use to structure content on webpages.</p>
+            
+            <div class="card" style="margin-top: 2rem;">
+                <div style="display: flex; justify-content: space-around; font-size: 1.5rem; font-weight: 600;">
+                    <div style="color: #ff5f56;">HTML = Structure</div>
+                    <div style="color: #ffbd2e;">CSS = Style</div>
+                    <div style="color: #27c93f;">JavaScript = Behavior</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 4 -->
+        <section class="slide" id="slide-4">
+            <h2>The Web Development Trio</h2>
+            <div class="grid-3">
+                <div class="card">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">🦴</div>
+                    <h3 style="margin-bottom: 0.5rem;">HTML</h3>
+                    <div class="subtitle" style="font-size: 1.2rem;">"The structure"</div>
+                    <p style="font-size: 1.1rem;">The skeleton of the page.</p>
+                </div>
+                <div class="card">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">👕</div>
+                    <h3 style="margin-bottom: 0.5rem;">CSS</h3>
+                    <div class="subtitle" style="font-size: 1.2rem; color: #ffbd2e;">"The style"</div>
+                    <p style="font-size: 1.1rem;">The clothes and colors.</p>
+                </div>
+                <div class="card">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">🏃🏽‍♀️</div>
+                    <h3 style="margin-bottom: 0.5rem;">JavaScript</h3>
+                    <div class="subtitle" style="font-size: 1.2rem; color: #27c93f;">"The behavior"</div>
+                    <p style="font-size: 1.1rem;">The actions and movement.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 5 -->
+        <section class="slide" id="slide-5">
+            <h2>Your First HTML File</h2>
+            <pre><code id="s5-code"></code></pre>
+            <p class="small-text" style="background: #e5f0ff; color: var(--accent-blue); padding: 10px 20px; border-radius: 20px; display: inline-block; margin-top: 2rem;">
+                Don't worry. We'll break this down.
+            </p>
+            <button class="btn" onclick="typeCode('s5-code', '<!DOCTYPE html>\n<html>\n\n</html>')">Write Code</button>
+        </section>
+
+        <!-- SLIDE 6 -->
+        <section class="slide" id="slide-6">
+            <h2>Inside an HTML Document</h2>
+            <div class="tree-diagram">
+                <div class="tree-node" title="The entire document">&lt;html&gt;</div>
+                <div class="tree-children">
+                    <div class="tree-node" title="Information about the page (hidden)">&lt;head&gt;</div>
+                    <div class="tree-node" title="Everything users see">&lt;body&gt;</div>
+                </div>
+            </div>
+            <div style="margin-top: 4rem; display: flex; gap: 2rem; justify-content: center; text-align: left;">
+                <p style="font-size: 1.2rem;"><strong>&lt;html&gt;</strong> → The entire document</p>
+                <p style="font-size: 1.2rem;"><strong>&lt;head&gt;</strong> → Information about the page</p>
+                <p style="font-size: 1.2rem;"><strong>&lt;body&gt;</strong> → Everything users see</p>
+            </div>
+        </section>
+
+        <!-- SLIDE 7 -->
+        <section class="slide" id="slide-7">
+            <h2>Meet HTML Tags</h2>
+            <p>Hover over the parts to learn more.</p>
+            
+            <pre style="font-size: 2.5rem; padding: 3rem; text-align: center; margin-top: 2rem;">
+<span class="interactive-tag"><span style="color: #ff7b72;">&lt;h1&gt;</span><span class="tooltip">Opening Tag</span></span><span class="interactive-tag"><span style="color: #c9d1d9;">Hello World!</span><span class="tooltip">Content</span></span><span class="interactive-tag"><span style="color: #ff7b72;">&lt;/h1&gt;</span><span class="tooltip">Closing Tag</span></span>
+            </pre>
+            
+            <p style="margin-top: 3rem; font-weight: 500;">Together, these pieces create an HTML <strong>element</strong>.</p>
+        </section>
+
+        <!-- SLIDE 8 -->
+        <section class="slide" id="slide-8">
+            <h2>Let's Add Some Headings</h2>
+            <p>HTML provides different heading levels for hierarchy.</p>
+            
+            <div class="split-screen">
+                <div class="split-pane">
+                    <h3 style="margin-top: 0; color: var(--text-muted);">HTML Code</h3>
+                    <pre style="flex-grow: 1;"><code><span class="tag">&lt;h1&gt;</span><span class="content">Main Heading</span><span class="tag">&lt;/h1&gt;</span>
+<span class="tag">&lt;h2&gt;</span><span class="content">Subheading</span><span class="tag">&lt;/h2&gt;</span>
+<span class="tag">&lt;h3&gt;</span><span class="content">Smaller Heading</span><span class="tag">&lt;/h3&gt;</span></code></pre>
+                </div>
+                <div class="split-pane preview-pane">
+                    <h3 style="margin-top: 0; color: var(--text-muted); border-bottom: 1px solid #eee; padding-bottom: 10px;">Browser Preview</h3>
+                    <div>
+                        <h1 style="font-size: 2em; margin: 0.67em 0; color: black; background: none; -webkit-text-fill-color: black;">Main Heading</h1>
+                        <h2 style="font-size: 1.5em; margin: 0.83em 0; color: black;">Subheading</h2>
+                        <h3 style="font-size: 1.17em; margin: 1em 0; color: black;">Smaller Heading</h3>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 9 -->
+        <section class="slide" id="slide-9">
+            <h2>Adding Text</h2>
+            <p>The <strong>&lt;p&gt;</strong> element is used for paragraphs. Try changing the text below!</p>
+            
+            <div class="split-screen">
+                <div class="split-pane">
+                    <h3 style="margin-top: 0; color: var(--text-muted);">Editor</h3>
+                    <textarea id="s9-input" class="code-input"><p>Welcome to my webpage!</p></textarea>
+                </div>
+                <div class="split-pane preview-pane">
+                    <h3 style="margin-top: 0; color: var(--text-muted); border-bottom: 1px solid #eee; padding-bottom: 10px;">Browser Preview</h3>
+                    <div id="s9-preview" style="font-size: 1.2rem; color: black;">
+                        <p>Welcome to my webpage!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 10 -->
+        <section class="slide" id="slide-10">
+            <h2>Make Your Page Interactive</h2>
+            <p>Links connect pages together using the <strong>anchor</strong> tag.</p>
+            
+            <div class="split-screen">
+                <div class="split-pane">
+                    <h3 style="margin-top: 0; color: var(--text-muted);">HTML Code</h3>
+                    <pre style="flex-grow: 1; white-space: pre-wrap;"><code><span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="string">"https://example.com"</span><span class="tag">&gt;</span>
+    <span class="content">Visit Website</span>
+<span class="tag">&lt;/a&gt;</span></code></pre>
+                    <div style="margin-top: 1rem; color: var(--text-muted); font-size: 1.1rem;">
+                        <strong>&lt;a&gt;</strong> = anchor/link<br>
+                        <strong>href</strong> = where the link goes
+                    </div>
+                </div>
+                <div class="split-pane preview-pane" style="justify-content: center; align-items: center;">
+                    <a href="#" onclick="alert('You clicked the link!'); return false;" style="font-size: 1.5rem; color: var(--accent-blue); text-decoration: underline;">Visit Website</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 11 -->
+        <section class="slide" id="slide-11">
+            <h2>Let's Add an Image</h2>
+            <p>Images use the <strong>&lt;img&gt;</strong> tag. It is self-closing (no closing tag needed!).</p>
+            
+            <div class="split-screen">
+                <div class="split-pane">
+                    <h3 style="margin-top: 0; color: var(--text-muted);">HTML Code</h3>
+                    <pre style="flex-grow: 1; white-space: pre-wrap;"><code><span class="tag">&lt;img</span> <span class="attr">src</span>=<span class="string">"mountains.jpg"</span> <span class="attr">alt</span>=<span class="string">"A beautiful mountain view"</span><span class="tag">&gt;</span></code></pre>
+                    <div style="margin-top: 1rem; color: var(--text-muted); font-size: 1.1rem;">
+                        <strong>src</strong> = image location (source)<br>
+                        <strong>alt</strong> = description of the image (for accessibility)
+                    </div>
+                </div>
+                <div class="split-pane preview-pane" style="justify-content: center; align-items: center; background: #e5e5ea;">
+                    <div style="width: 100%; height: 100%; border-radius: 12px; background: url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 300\"><rect width=\"400\" height=\"300\" fill=\"%23cce5ff\"/><path d=\"M0 300 L150 150 L250 250 L350 100 L400 150 L400 300 Z\" fill=\"%2399ccff\"/><circle cx=\"80\" cy=\"80\" r=\"30\" fill=\"%23ffeb3b\"/></svg>') center/cover; position: relative;">
+                        <div style="position: absolute; bottom: 10px; left: 10px; background: rgba(0,0,0,0.5); color: white; padding: 5px 10px; border-radius: 5px; font-size: 0.9rem;">mountains.jpg</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 12 -->
+        <section class="slide" id="slide-12">
+            <h2>Making Lists</h2>
+            
+            <div class="split-screen" style="height: 60vh;">
+                <div class="split-pane">
+                    <h3 style="margin-top: 0; color: var(--text-muted);">Unordered List (Bullet Points)</h3>
+                    <pre style="margin-bottom: 2rem;"><code><span class="tag">&lt;ul&gt;</span>
+  <span class="tag">&lt;li&gt;</span><span class="content">HTML</span><span class="tag">&lt;/li&gt;</span>
+  <span class="tag">&lt;li&gt;</span><span class="content">CSS</span><span class="tag">&lt;/li&gt;</span>
+  <span class="tag">&lt;li&gt;</span><span class="content">JavaScript</span><span class="tag">&lt;/li&gt;</span>
+<span class="tag">&lt;/ul&gt;</span></code></pre>
+                    <ul style="font-size: 1.2rem; padding-left: 2rem;">
+                        <li>HTML</li>
+                        <li>CSS</li>
+                        <li>JavaScript</li>
+                    </ul>
+                </div>
+                <div class="split-pane">
+                    <h3 style="margin-top: 0; color: var(--text-muted);">Ordered List (Numbers)</h3>
+                    <pre style="margin-bottom: 2rem;"><code><span class="tag">&lt;ol&gt;</span>
+  <span class="tag">&lt;li&gt;</span><span class="content">Open your editor</span><span class="tag">&lt;/li&gt;</span>
+  <span class="tag">&lt;li&gt;</span><span class="content">Write your HTML</span><span class="tag">&lt;/li&gt;</span>
+  <span class="tag">&lt;li&gt;</span><span class="content">Open in browser</span><span class="tag">&lt;/li&gt;</span>
+<span class="tag">&lt;/ol&gt;</span></code></pre>
+                    <ol style="font-size: 1.2rem; padding-left: 2rem;">
+                        <li>Open your editor</li>
+                        <li>Write your HTML</li>
+                        <li>Open in browser</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 13 -->
+        <section class="slide" id="slide-13">
+            <h2>Give Your Elements More Information</h2>
+            <p>Attributes provide extra information about an HTML element.</p>
+            
+            <div class="card" style="margin-top: 2rem; font-size: 2rem; font-family: var(--font-code);">
+                <span style="color: #ff7b72;">&lt;a</span> <span style="background: rgba(121, 192, 255, 0.2); padding: 5px 10px; border-radius: 8px; border: 2px dashed #79c0ff;"><span style="color: #79c0ff;">href</span><span style="color: #c9d1d9;">=</span><span style="color: #a5d6ff;">"https://example.com"</span></span><span style="color: #ff7b72;">&gt;</span>
+            </div>
+            
+            <div class="grid-3" style="margin-top: 3rem;">
+                <div style="text-align: left; background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+                    <strong style="color: var(--accent-blue); font-size: 1.2rem;">href</strong><br>
+                    <span class="small-text">Link destination</span>
+                </div>
+                <div style="text-align: left; background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+                    <strong style="color: var(--accent-blue); font-size: 1.2rem;">src</strong><br>
+                    <span class="small-text">Image source path</span>
+                </div>
+                <div style="text-align: left; background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+                    <strong style="color: var(--accent-blue); font-size: 1.2rem;">alt</strong><br>
+                    <span class="small-text">Alternative text</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 14 -->
+        <section class="slide" id="slide-14">
+            <h2 style="font-size: 4rem;">Now Let's Build Something</h2>
+            <p>Mini Project: <strong>MY PROFILE PAGE</strong></p>
+            
+            <div class="card" style="text-align: left; margin-top: 2rem;">
+                <h3>Your webpage should contain:</h3>
+                <ul class="checklist" style="margin-top: 1rem;">
+                    <li>✓ A heading</li>
+                    <li>✓ A short introduction</li>
+                    <li>✓ An image</li>
+                    <li>✓ A list of favourite things</li>
+                    <li>✓ A link</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- SLIDE 15 -->
+        <section class="slide" id="slide-15">
+            <h2>Build It With Me</h2>
+            
+            <div class="split-screen" style="height: 65vh;">
+                <div class="split-pane">
+                    <h3 style="margin-top: 0; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center;">
+                        HTML Code
+                        <button class="btn" style="padding: 0.5rem 1rem; font-size: 0.9rem; margin: 0;" onclick="startLiveCode()">Run Code</button>
+                    </h3>
+                    <pre><code id="live-code-pane" style="font-size: 1rem;"></code></pre>
+                </div>
+                <div class="split-pane preview-pane">
+                    <h3 style="margin-top: 0; color: var(--text-muted); border-bottom: 1px solid #eee; padding-bottom: 10px;">Browser Preview</h3>
+                    <div id="live-preview-pane" style="font-family: sans-serif; color: black; text-align: left;">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 16 -->
+        <section class="slide" id="slide-16">
+            <h2>Can You Find the Mistake?</h2>
+            <p>Something went wrong with this code. What is it?</p>
+            
+            <div class="card" style="margin-top: 2rem;">
+                <pre style="text-align: center; font-size: 2rem;"><code><span class="tag">&lt;h1&gt;</span><span class="content">My Website</span><span style="border-bottom: 3px solid #ff5f56;" class="tag">&lt;h1&gt;</span>
+
+<span class="tag">&lt;p&gt;</span><span class="content">Welcome to my page.</span><span style="border-bottom: 3px solid #ff5f56;" class="tag">&lt;/div&gt;</span></code></pre>
+            </div>
+            
+            <div id="solution-container" class="reveal-item" style="margin-top: 2rem;">
+                <p style="color: #27c93f; font-weight: 600;">The closing tags were incorrect!</p>
+                <div class="card" style="background: #eaffea; border-color: #27c93f;">
+                    <pre style="text-align: center; font-size: 2rem; background: transparent; padding: 0; box-shadow: none; color: #1d1d1f;"><code><span style="color: #d73a49;">&lt;h1&gt;</span>My Website<span style="color: #d73a49; font-weight: bold;">&lt;/h1&gt;</span>
+
+<span style="color: #d73a49;">&lt;p&gt;</span>Welcome to my page.<span style="color: #d73a49; font-weight: bold;">&lt;/p&gt;</span></code></pre>
+                </div>
+            </div>
+            
+            <button class="btn" id="reveal-bug-btn" onclick="document.getElementById('solution-container').classList.add('revealed'); this.style.display='none';">Reveal Solution</button>
+        </section>
+
+        <!-- SLIDE 17 -->
+        <section class="slide" id="slide-17">
+            <h1>Your Turn 🚀</h1>
+            <p>Challenge: Build <strong>MY PERSONAL WEB CARD</strong></p>
+            
+            <div class="card" style="text-align: left; max-width: 600px;">
+                <div class="checklist">
+                    <label><input type="checkbox"> 1. Your name</label>
+                    <label><input type="checkbox"> 2. A heading</label>
+                    <label><input type="checkbox"> 3. A short introduction</label>
+                    <label><input type="checkbox"> 4. Your favourite things</label>
+                    <label><input type="checkbox"> 5. An image</label>
+                    <label><input type="checkbox"> 6. A link</label>
+                </div>
+            </div>
+            
+            <p style="margin-top: 2rem; font-weight: 600; color: var(--accent-blue);">You can do this!</p>
+        </section>
+
+        <!-- SLIDE 18 -->
+        <section class="slide" id="slide-18">
+            <h1 style="font-size: 5rem;">YOU JUST BUILT A WEBPAGE.</h1>
+            <p style="font-size: 2rem; margin-top: 2rem; margin-bottom: 4rem;">HTML isn't scary.<br>You just have to learn its language.</p>
+            
+            <div style="font-size: 1.5rem; font-weight: 700; letter-spacing: 0.1em; line-height: 2;">
+                KEEP BUILDING.<br>
+                KEEP EXPLORING.<br>
+                KEEP CREATING.
+            </div>
+            
+            <div class="author-tag" style="bottom: 4rem; font-size: 1.2rem; color: var(--text-main);">BY MARTHA UKANGE</div>
+        </section>
+
+    </div>
+
+    <!-- Navigation Controls -->
+    <div id="controls">
+        <button class="nav-btn" id="prev-btn" aria-label="Previous Slide">
+            <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+        </button>
+        <span id="counter">1 / 18</span>
+        <button class="nav-btn" id="next-btn" aria-label="Next Slide">
+            <svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+        </button>
+    </div>
+</div>
+
+<script>
+    // State
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    
+    // DOM Elements
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const counter = document.getElementById('counter');
+    const progressBar = document.getElementById('progress-bar');
+
+    // Initialize
+    function init() {
+        updateUI();
+        
+        // Listeners
+        prevBtn.addEventListener('click', () => navigate(-1));
+        nextBtn.addEventListener('click', () => navigate(1));
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') navigate(-1);
+            if (e.key === 'ArrowRight' || e.key === ' ') navigate(1);
+        });
+
+        // Live Editor for Slide 9
+        const s9Input = document.getElementById('s9-input');
+        const s9Preview = document.getElementById('s9-preview');
+        s9Input.addEventListener('input', (e) => {
+            s9Preview.innerHTML = e.target.value;
+        });
+    }
+
+    function navigate(direction) {
+        slides[currentSlide].classList.remove('active');
+        currentSlide += direction;
+        
+        // Boundaries
+        if (currentSlide < 0) currentSlide = 0;
+        if (currentSlide >= totalSlides) currentSlide = totalSlides - 1;
+        
+        slides[currentSlide].classList.add('active');
+        updateUI();
+    }
+
+    function updateUI() {
+        counter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+        progressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+        
+        prevBtn.disabled = currentSlide === 0;
+        nextBtn.disabled = currentSlide === totalSlides - 1;
+    }
+
+    // Helper to reveal elements
+    window.revealElements = function(className) {
+        const els = document.querySelectorAll('#' + className);
+        els.forEach(el => el.classList.add('revealed'));
+    }
+
+    // Simple typing animation for code
+    window.typeCode = function(elementId, codeStr) {
+        const el = document.getElementById(elementId);
+        el.innerHTML = '';
+        let i = 0;
+        
+        // Basic syntax highlight format for demo purposes
+        function formatChar(char) {
+            if(char === '<') return '&lt;';
+            if(char === '>') return '&gt;';
+            return char;
+        }
+
+        const interval = setInterval(() => {
+            if (i < codeStr.length) {
+                el.innerHTML += formatChar(codeStr.charAt(i));
+                i++;
+            } else {
+                clearInterval(interval);
+                // Apply a simple highlighting class wrap after typing
+                let highlighted = el.innerHTML
+                    .replace(/&lt;([a-zA-Z0-9!/]+)&gt;/g, '<span class="tag">&lt;$1&gt;</span>');
+                el.innerHTML = highlighted;
+            }
+        }, 50);
+    }
+
+    // Slide 15 Live Coding Animation
+    const finalCodeS15 = `<!DOCTYPE html>
+<html>
+<head>
+    <title>My Profile</title>
+</head>
+
+<body>
+    <h1>My Profile</h1>
+    <p>Hi! My name is Martha.</p>
+    
+    <h2>Things I Like</h2>
+    <ul>
+        <li>Technology</li>
+        <li>Design</li>
+        <li>Music</li>
+    </ul>
+</body>
+</html>`;
+
+    window.startLiveCode = function() {
+        const codePane = document.getElementById('live-code-pane');
+        const previewPane = document.getElementById('live-preview-pane');
+        codePane.innerHTML = '';
+        previewPane.innerHTML = '';
+        
+        let i = 0;
+        let currentHTML = "";
+
+        const interval = setInterval(() => {
+            if (i < finalCodeS15.length) {
+                let char = finalCodeS15.charAt(i);
+                currentHTML += char;
+                
+                // Update Code UI (escaped)
+                let escapedHTML = currentHTML.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                
+                // Extremely basic syntax highlighting on the fly
+                escapedHTML = escapedHTML.replace(/&lt;([a-zA-Z0-9!/]+)&gt;/g, '<span class="tag">&lt;$1&gt;</span>');
+                codePane.innerHTML = escapedHTML;
+
+                // Update Preview UI (raw HTML but only body content roughly)
+                let bodyMatch = currentHTML.match(/<body>([\s\S]*)/);
+                if (bodyMatch) {
+                    let cleanBody = bodyMatch[1].replace(/<\/body>|<\/html>/g, '');
+                    previewPane.innerHTML = cleanBody;
+                }
+                
+                i++;
+            } else {
+                clearInterval(interval);
+            }
+        }, 20); // Fast typing
+    }
+
+    // Start App
+    window.onload = init;
+</script>
+</body>
+</html>
